@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tech Pro Research</title>
+<meta name="description" content="Tech Pro Research.">
+<meta name="theme-color" content="#0a0b0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a0b0d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23ff9e52' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ff9e52'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#0a0b0d;
+  --fg:#edebe7;
+  --accent:#ff9e52;
+  --cyan:#5ad0de;
+  --pad:clamp(16px,2.6vw,40px);
+  --micro:clamp(8.5px,.95vw,13px);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:'Space Grotesk',system-ui,sans-serif;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.stage{
+  position:fixed;inset:0;height:100vh;height:100dvh;
+  overflow:hidden;perspective:1400px;cursor:crosshair;
+}
+
+/* ---- dot lattice ---- */
+.field{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  height:min(112vh,132vw);aspect-ratio:32/18;
+  display:grid;grid-template-columns:repeat(32,1fr);grid-template-rows:repeat(18,1fr);
+}
+.cell{display:flex;align-items:center;justify-content:center;will-change:transform}
+.dot{width:max(2px,7.5%);aspect-ratio:1;border-radius:50%;background:var(--fg);opacity:.13}
+.vignette{
+  position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 min(240px,26vw) min(24px,2.6vw) rgba(10,11,13,.92);
+}
+
+/* ---- corner notation ---- */
+.micro{
+  position:absolute;
+  font:500 var(--micro)/1 'JetBrains Mono',ui-monospace,monospace;
+  letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(237,235,231,.34);
+}
+.tl{top:var(--pad);left:var(--pad)}
+.tr{top:var(--pad);right:var(--pad);display:flex;align-items:center;gap:.8em}
+.bl{bottom:var(--pad);left:var(--pad);color:rgba(237,235,231,.3);white-space:nowrap;font-variant-numeric:tabular-nums}
+.br{
+  bottom:var(--pad);right:var(--pad);
+  letter-spacing:.16em;text-transform:none;
+  color:rgba(237,235,231,.55);text-decoration:none;
+  border-bottom:1px solid rgba(237,235,231,.2);padding-bottom:3px;
+  transition:color .25s,border-color .25s;
+}
+.br:hover,.br:focus-visible{color:var(--accent);border-bottom-color:var(--accent);outline:none}
+.pulse{width:5px;height:5px;border-radius:50%;background:var(--accent);animation:blink 2.4s steps(1,end) infinite}
+@keyframes blink{0%,44%{opacity:1}45%,100%{opacity:.12}}
+
+/* ---- mark + wordmark ---- */
+.tilt{
+  position:absolute;inset:0;pointer-events:none;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+  gap:clamp(20px,4vw,72px);padding:clamp(56px,8vw,110px);
+  transform-style:preserve-3d;
+}
+.mark{flex:none;width:clamp(126px,19vw,300px);height:auto;overflow:visible}
+.copy{flex:none;display:flex;flex-direction:column;gap:clamp(9px,1.2vw,20px)}
+.word{
+  display:flex;margin-left:-.045em;
+  font:700 clamp(38px,6.2vw,132px)/.88 'Space Grotesk',system-ui,sans-serif;
+  letter-spacing:-.035em;color:var(--fg);
+}
+.word .sp{width:.28em}
+.sub{
+  display:flex;margin-left:-.115em;
+  font:400 clamp(12px,1.9vw,40px)/1 'JetBrains Mono',ui-monospace,monospace;
+  letter-spacing:.44em;color:rgba(237,235,231,.6);
+}
+.rule{
+  width:clamp(130px,22vw,360px);height:1px;background:var(--accent);
+  margin-top:clamp(4px,.7vw,12px);transform-origin:left center;
+}
+.meta{
+  font:500 clamp(8.5px,.92vw,13px)/1.75 'JetBrains Mono',ui-monospace,monospace;
+  letter-spacing:.26em;text-transform:uppercase;color:rgba(237,235,231,.32);
+}
+
+@media (max-width:880px){
+  .tilt{flex-direction:column;gap:clamp(22px,6vw,44px);padding:clamp(40px,9vw,80px)}
+  .mark{width:clamp(112px,34vw,190px)}
+  .copy{align-items:center;text-align:center}
+  .word,.sub{justify-content:center;margin-left:0}
+  .word{font-size:clamp(40px,13vw,84px)}
+  .sub{font-size:clamp(12px,3.6vw,24px);letter-spacing:.4em;text-indent:.4em}
+  .rule{width:clamp(110px,34vw,200px);margin-left:auto;margin-right:auto;transform-origin:center}
+  .meta{letter-spacing:.22em}
+  .br{bottom:calc(var(--pad) + 22px);left:var(--pad);right:auto}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .tilt{padding:clamp(30px,5vw,60px)}
+  .word{font-size:clamp(34px,7vh,72px)}
+}
+@media (prefers-reduced-motion:reduce){
+  .pulse{animation:none}
+}
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <div class="field" id="field" aria-hidden="true"></div>
+  <div class="vignette"></div>
+
+  <div class="micro tl" data-lbl>TPR&#183;01</div>
+  <div class="micro tr" data-lbl><span>Aperture f/1.4</span><span class="pulse"></span></div>
+  <div class="micro bl" data-lbl>LAT <span data-coord="##.####">41.8781</span> / LON <span data-coord="-##.####">-87.6298</span></div>
+  <a class="micro br" data-lbl href="mailto:hello@techproresearch.co">hello@techproresearch.co</a>
+
+  <div class="tilt" id="tilt">
+    <svg class="mark" viewBox="0 0 200 200" aria-hidden="true">
+      <g id="ticks" style="transform-box:fill-box;transform-origin:center">
+        <circle cx="100" cy="100" r="92" fill="none" stroke="#edebe7" stroke-opacity=".22" stroke-width="1.5" stroke-dasharray="1.5 13"/>
+      </g>
+      <circle data-draw cx="100" cy="100" r="76" fill="none" stroke="#edebe7" stroke-opacity=".2" stroke-width="1"/>
+      <circle data-draw cx="100" cy="100" r="58" fill="none" stroke="#ff9e52" stroke-width="1.6"/>
+      <line data-draw x1="4" y1="100" x2="196" y2="100" stroke="#edebe7" stroke-opacity=".14" stroke-width="1"/>
+      <line data-draw x1="100" y1="4" x2="100" y2="196" stroke="#edebe7" stroke-opacity=".14" stroke-width="1"/>
+      <g id="sweep" style="transform-box:fill-box;transform-origin:center">
+        <circle cx="100" cy="100" r="40" fill="none" stroke="#5ad0de" stroke-opacity=".85" stroke-width="1.6" stroke-dasharray="52 200" stroke-linecap="round"/>
+      </g>
+      <circle id="core" cx="100" cy="100" r="9" fill="#ff9e52" style="transform-box:fill-box;transform-origin:center"/>
+      <circle id="halo" cx="100" cy="100" r="9" fill="none" stroke="#ff9e52" stroke-width="1" style="transform-box:fill-box;transform-origin:center"/>
+    </svg>
+    <div class="copy">
+      <h1 class="word"><span data-g>T</span><span data-g>E</span><span data-g>C</span><span data-g>H</span><span class="sp"></span><span data-g>P</span><span data-g>R</span><span data-g>O</span></h1>
+      <div class="sub"><span data-g>R</span><span data-g>E</span><span data-g>S</span><span data-g>E</span><span data-g>A</span><span data-g>R</span><span data-g>C</span><span data-g>H</span></div>
+      <div class="rule" id="rule"></div>
+      <div class="meta" data-lbl>Instrumentation // &#9608;&#9608;&#9608; &#9608;&#9608;&#9608;&#9608;&#9608;&#9608;<br>No public index</div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* Build the lattice synchronously so the field exists even if the CDN is unreachable. */
+var COLS = 32, ROWS = 18, field = document.getElementById('field'), frag = document.createDocumentFragment();
+for (var i = 0; i < COLS * ROWS; i++) {
+  var cell = document.createElement('div');
+  cell.className = 'cell';
+  var dot = document.createElement('div');
+  dot.className = 'dot';
+  dot.dataset.op = '0.13';
+  cell.appendChild(dot);
+  frag.appendChild(cell);
+}
+field.appendChild(frag);
+</script>
+
+<script type="module">
+const CDNS = ['https://cdn.jsdelivr.net/npm/animejs@4/+esm', 'https://esm.sh/animejs@4'];
+const rnd = n => Math.floor(Math.random() * n);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let mod = null;
+for (const url of CDNS) { try { mod = await import(url); break; } catch (e) {} }
+if (mod && !reduced) run(mod.default && mod.default.animate ? mod.default : mod);
+
+function run({ animate, stagger, utils }) {
+  const stage = document.getElementById('stage');
+  const cells = [...document.querySelectorAll('.cell')];
+  const dots = cells.map(c => c.firstElementChild);
+  const draw = [...document.querySelectorAll('[data-draw]')];
+  const chars = [...document.querySelectorAll('[data-g]')];
+  const labels = [...document.querySelectorAll('[data-lbl]')];
+  const rule = document.getElementById('rule');
+  const core = document.getElementById('core');
+  const halo = document.getElementById('halo');
+  const ticks = document.getElementById('ticks');
+  const sweep = document.getElementById('sweep');
+  const tilt = document.getElementById('tilt');
+
+  /* ---------- reveal ---------- */
+  draw.forEach(el => {
+    const len = el.getTotalLength();
+    el.style.strokeDasharray = len;
+    el.style.strokeDashoffset = len;
+  });
+  utils.set(dots, { scale: 0, opacity: 0 });
+  utils.set(chars, { opacity: 0, translateY: 26 });
+  utils.set([core, halo], { scale: 0 });
+  utils.set(rule, { scaleX: 0 });
+  utils.set([...labels, ticks, sweep], { opacity: 0 });
+
+  animate(dots, {
+    scale: [0, 1],
+    opacity: el => [0, +el.dataset.op],
+    duration: 900,
+    delay: stagger(9, { grid: [COLS, ROWS], from: 'center' }),
+    ease: 'outQuad',
+    onComplete: breathe
+  });
+  animate(draw, { strokeDashoffset: 0, duration: 1500, delay: stagger(140), ease: 'inOutQuart' });
+  animate(ticks, { opacity: [0, 1], duration: 1200, delay: 900, ease: 'outQuad' });
+  animate(core, { scale: [0, 1], duration: 1100, delay: 1250, ease: 'outElastic(1, .55)' });
+  animate(chars, { opacity: [0, 1], translateY: [26, 0], duration: 1000, delay: stagger(42, { start: 1150 }), ease: 'outExpo' });
+  animate(rule, { scaleX: [0, 1], duration: 900, delay: 1750, ease: 'inOutExpo' });
+  animate(labels, { opacity: [0, 1], duration: 900, delay: stagger(90, { start: 1900 }), ease: 'outQuad' });
+  animate(sweep, { opacity: [0, 1], duration: 1400, delay: 1900, ease: 'outQuad' });
+
+  /* ---------- perpetual: orbit + breathing ---------- */
+  animate(ticks, { rotate: 360, duration: 74000, ease: 'linear', loop: true });
+  animate(sweep, { rotate: 360, duration: 6400, ease: 'linear', loop: true });
+  animate(core, { scale: [1, 1.16], duration: 2600, delay: 2400, ease: 'inOutSine', alternate: true, loop: true });
+  animate(halo, { scale: [1, 4.6], opacity: [.55, 0], duration: 3000, delay: 2400, ease: 'outQuad', loop: true, loopDelay: 500 });
+
+  function breathe() {
+    animate(dots, {
+      opacity: el => [+el.dataset.op, Math.min(1, +el.dataset.op * 2.1)],
+      duration: 440,
+      delay: stagger(58, { grid: [COLS, ROWS], from: 'center' }),
+      ease: 'inOutSine',
+      alternate: true,
+      loop: true,
+      loopDelay: 1100
+    });
+  }
+
+  /* ---------- coordinates: scramble 5s, hold 3.4s, repeat ---------- */
+  const coords = [...document.querySelectorAll('[data-coord]')];
+  const SCRAMBLE = 5000, CYCLE = SCRAMBLE + 3400;
+  const t0 = performance.now();
+  let running = true;
+  const roll = () => coords.forEach(c => { c.textContent = c.dataset.coord.replace(/#/g, () => rnd(10)); });
+  setInterval(() => {
+    const t = (performance.now() - t0) % CYCLE;
+    if (t < SCRAMBLE) { running = true; roll(); }
+    else if (running) { running = false; roll(); }
+  }, 110);
+
+  /* ---------- pointer: tilt the mark, pull the lattice ---------- */
+  const nx = cells.map((_, i) => ((i % COLS) + .5) / COLS);
+  const ny = cells.map((_, i) => (Math.floor(i / COLS) + .5) / ROWS);
+  const p = { x: .5, y: .5, on: 0 };
+  let rx = 0, ry = 0, raf = 0, idle = 0;
+
+  const loop = () => {
+    raf = requestAnimationFrame(loop);
+    const tx = p.on ? (p.y - .5) * -13 : 0;
+    const ty = p.on ? (p.x - .5) * 17 : 0;
+    rx += (tx - rx) * .08;
+    ry += (ty - ry) * .08;
+    tilt.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+
+    const fl = field.getBoundingClientRect();
+    const px = (p.x * innerWidth - fl.left) / fl.width;
+    const py = (p.y * innerHeight - fl.top) / fl.height;
+    const R = .17;
+    for (let i = 0; i < cells.length; i++) {
+      const dx = px - nx[i], dy = py - ny[i];
+      const f = p.on ? Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / R) : 0;
+      if (f <= 0) { if (cells[i].style.transform) cells[i].style.transform = ''; continue; }
+      const e = f * f;
+      cells[i].style.transform = `translate(${(dx * e * 46).toFixed(2)}px,${(dy * e * 46).toFixed(2)}px) scale(${(1 + e * 1.9).toFixed(3)})`;
+    }
+
+    if (!p.on && Math.abs(rx) < .01 && Math.abs(ry) < .01) {
+      if (++idle > 90) { cancelAnimationFrame(raf); raf = 0; idle = 0; }
+    } else idle = 0;
+  };
+
+  stage.addEventListener('pointermove', e => {
+    p.x = e.clientX / innerWidth;
+    p.y = e.clientY / innerHeight;
+    p.on = 1;
+    if (!raf) loop();
+  });
+  stage.addEventListener('pointerleave', () => { p.on = 0; });
+  loop();
+}
+</script>
+</body>
+</html>
